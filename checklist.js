@@ -33,7 +33,7 @@ function mountClientChecklist(root, preview) {
   const filters = ["", ...states].map(state => {
     const button = make("button");
     button.dataset.state = state;
-    button.append(make("i"), make("span", state || "All"), make("b"));
+    button.append(make("i", symbols[state]), make("span", state || "All"), make("b"));
     button.onclick = () => { status = state; render(); };
     $("statuses").append(button);
     return button;
@@ -45,7 +45,11 @@ function mountClientChecklist(root, preview) {
     mark.setAttribute("aria-hidden","true");
     const body = make("div");
     body.append(make("h3", item.title));
-    if (item.info) body.append(make("p", item.info));
+    if (item.info) {
+      const summary = make("p", item.info, "item-summary");
+      summary.title = item.info;
+      body.append(summary);
+    }
     body.append(make("span", item.status, "state"),make("span", " · " + item.type, "type"));
     const tags = make("div", undefined, "tags");
     for (const tag of [item.priority, item.usage]) {
@@ -53,7 +57,9 @@ function mountClientChecklist(root, preview) {
     }
     if (item.metric) {
       const result = make("div",undefined,"metric");
-      result.append(make("b",item.metric),make("p",item.context));
+      const conditions = make("details");
+      conditions.append(make("summary", "Test conditions"), make("p", item.context));
+      result.append(make("b",item.metric),conditions);
       body.append(result);
     }
     body.append(tags);
