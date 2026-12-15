@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0b">
+<meta name="description" content="Build terrain, animate artwork and test maps with friends in eDDitor. Explore the tools, browse Library highlights and download the portable Windows x64 editor.">
+<link rel="canonical" href="https://fregues-mp.github.io/eDDitor-site/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fregues-mp.github.io/eDDitor-site/">
+<meta property="og:title" content="eDDitor — Map editor for Windows">
+<meta property="og:description" content="Build, animate and test your maps in one editor.">
+<meta property="og:image" content="https://fregues-mp.github.io/eDDitor-site/share.png">
+<meta property="og:image:alt" content="eDDitor above a moonlit railway and city skyline">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="prototype/jakarta-800.ttf" as="font" type="font/ttf" crossorigin>
+<title>eDDitor — Map Editor for Windows</title>
+<link rel="stylesheet" href="prototype/style.css">
+<script defer src="prototype/motion.js"></script>
+<script defer src="prototype/page.js"></script>
+<script defer src="footer.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+
+<a class="skip" href="#tools">Skip to editor features</a>
+<main id="download">
+  <section class="hero" aria-label="Download">
+    <div id="scene" aria-hidden="true"><canvas id="night"></canvas></div>
+    <div class="wrap intro">
+      <h1>eDDitor <sup>alpha</sup></h1>
+      <p id="headline">Build, animate and test your maps in one editor.</p>
+      <div class="actions">
+        <div>
+          <a class="download" aria-disabled="true" aria-describedby="build"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span>Download for Windows</span></a>
+          <small id="build" role="status">Windows x64 · Portable ZIP</small>
+          <button id="retry" hidden>Check again</button>
+          <noscript>Enable JavaScript to check the public download.</noscript>
+        </div>
+        <a href="#tools" class="tour">Explore the editor ↓</a>
+      </div>
+    </div>
+    <button id="motion" aria-label="Pause scenery" title="Pause scenery">Ⅱ</button>
+  </section>
+  <section class="wrap block tools" id="tools">
+    <div>
+      <h2>Inside eDDitor</h2>
+      <div id="categories">
+        <button data-demo="design" aria-pressed="true">Design<span>Select tiles with the lasso, draw shapes and transform groups of quads together.</span></button>
+        <button data-demo="terrain" aria-pressed="false">Terrain<span>Draw a path, choose a procedural tileset and use AutoRule or AutoFrames to finish the edges.</span></button>
+        <button data-demo="animation" aria-pressed="false">Animation<span>Place keyframes on the timeline and adjust envelope curves to control movement.</span></button>
+        <button data-demo="effects" aria-pressed="false">Effects<span>Layer particles, lighting and masks to give a scene depth.</span></button>
+        <button data-demo="collaboration" aria-pressed="false">Collaboration<span>Join the same editor server to build together and share rules with other creators.</span></button>
+        <button data-demo="library" aria-pressed="false">Library<span>Browse shared artwork, choose a tileset and reuse assets in your project.</span></button>
+        <button data-demo="testing" aria-pressed="false">Testing<span>Try a jump, inspect collisions and return to the map to adjust the landing.</span></button>
+      </div>
+    </div>
+    <figure>
+      <video id="demo" muted playsinline controls preload="none" poster="feature-images/desenho.webp" aria-label="Design tools"></video>
+      <figcaption><span id="caption">Design</span><button id="expand">Enlarge ↗</button></figcaption>
+    </figure>
+  </section>
+  <section id="gallery" class="wrap block">
+    <h2>Made with eDDitor</h2>
+    <p id="collection">Scenes from the editor</p>
+    <div id="cards"></div>
+  </section>
+  <section id="updates" class="wrap block split">
+    <div><h2>What’s new</h2><p id="notice"></p></div>
+    <div id="history" aria-live="polite">Checking for public releases…</div>
+  </section>
+  <section id="guide" class="wrap block split">
+    <h2>Getting started</h2>
+    <div>
+      <details open><summary>How do I install eDDitor?</summary><p>Download the Windows x64 ZIP, extract the entire folder and open <code>eDDitor.exe</code>. Keep the data folder and libraries beside the executable. No installer is needed.</p></details>
+      <details><summary>Is eDDitor free?</summary><p>Yes. You can download the editor and start building maps for free.</p></details>
+      <details><summary>Can I use my existing maps?</summary><p>Open a .map file and use Save As to keep a separate copy. Check compatibility before sharing a map that uses editor-specific features.</p></details>
+      <details><summary>Can I edit with friends?</summary><p>Find an Editor Server in the server browser and join the same room. Ask the host for editing access if the room is restricted.</p></details>
+      <details><summary>How do I report a bug?</summary><p>Share your client version, steps to reproduce the issue and a screenshot on <a href="https://discord.gg/rec9Byv4cK">Discord</a>. Remove personal details before posting.</p></details>
+      <details><summary>Where are my maps saved?</summary><p>Open the map file browser and look in the maps folder of your save directory. If you used Save As, check the folder you chose there.</p></details>
+    </div>
+  </section>
+  <section id="community" class="wrap block">
+    <h2>Join the community</h2>
+    <p>Show your maps, suggest a tool or follow development on Discord.</p>
+    <a class="invite" href="https://discord.gg/rec9Byv4cK">Join Discord ↗</a>
+    <a href="#download">Back to download ↑</a>
+  </section>
+</main>
+<dialog aria-labelledby="work-title">
+  <header><h2 id="work-title"></h2><button id="close" aria-label="Close preview">×</button></header>
+  <div id="media"></div>
+  <p id="credit"></p>
+  <a id="permalink">Link to resource</a>
+</dialog>
+<footer class="wrap" id="site-footer" data-inline>
+  <div class="footer-grid">
+  <div><strong>eDDitor</strong><p>Map editor for Windows</p></div>
+  <section><h2>Client</h2><a href="#download">Windows x64 · Portable ZIP</a><a href="#updates">Release history</a></section>
+  <section><h2>Project</h2><a href="https://github.com/fregues-mp">Created by fregues</a><a href="https://discord.gg/rec9Byv4cK">Discord</a></section>
+  <section><h2>Legal</h2><a data-expand href="./privacy.html">Privacy Policy</a><a data-expand href="./terms.html">Terms of Service</a><a data-expand href="./terms.html#licenses">Third-party licenses</a></section>
+  </div>
+  <div class="footer-details" id="footer-details" inert>
+    <div class="footer-details-clip">
+      <article class="footer-document" tabindex="-1" aria-labelledby="footer-document-title">
+        <h2 id="footer-document-title"></h2>
+        <div class="footer-document-copy" lang="en"></div>
+      </article>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
