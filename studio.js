@@ -13,7 +13,12 @@
     $("#build").textContent = "Windows x64 · Portable ZIP";
     retry.hidden = false;
   }
+  let loading = false;
+  const invitations = document.querySelectorAll('a[href^="https://discord.gg/"]');
+  const defaults = Array.from(invitations, link => link.href);
   async function sync() {
+    if (loading || document.hidden) return;
+    loading = true;
     retry.hidden = true;
     let data;
     try {
@@ -26,10 +31,10 @@
     } catch {
       unavailable(false);
       return;
-    }
-    if (/^https:\/\/discord\.gg\/[\w-]+$/.test(data.discord))
-      document.querySelectorAll('a[href^="https://discord.gg/"]').forEach(link => link.href = data.discord);
-    if (data.available !== false && version.test(data.version) && Number.isSafeInteger(data.size) && data.size > 0) {
+    } finally { loading = false; }
+    const validInvite = typeof data.discord === "string" && /^https:\/\/discord\.gg\/[\w-]+$/.test(data.discord);
+    invitations.forEach((link,i) => link.href = validInvite ? data.discord : defaults[i]);
+    if (data.available !== false && typeof data.version === "string" && version.test(data.version) && Number.isSafeInteger(data.size) && data.size > 0) {
       download.href = origin + "/updates/windows-x64/portable/eDDitor-" + data.version + "-win64.zip";
       download.removeAttribute("aria-disabled");
       $(".download span").textContent = "Download for Windows";
@@ -37,6 +42,8 @@
     } else unavailable(data.available === false);
   }
   retry.onclick = sync;
+  document.addEventListener("visibilitychange",sync);
+  setInterval(sync,30000);
   window.addEventListener("pageshow", event => { if (event.persisted) sync(); });
   sync();
 })();
