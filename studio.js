@@ -51,7 +51,7 @@
         checksum.querySelector("code").textContent = data.sha256;
         copy.textContent = "Copy SHA-256";
       }
-      download.href = origin + "/updates/windows-x64/portable/eDDitor-" + data.version + "-win64.zip";
+      download.href = origin + "/updates/windows-x64/portable/eDDitor-" + data.version + "-win64.zip?source=website";
       download.removeAttribute("aria-disabled");
       $(".download span").textContent = "Download for Windows";
       $("#build").textContent = "v" + data.version + " · x64 · Portable ZIP · " + (data.size/1048576).toFixed(1) + " MiB";
