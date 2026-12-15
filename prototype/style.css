@@ -93,11 +93,11 @@ details a{text-decoration:underline}
   .split h2{margin-bottom:8px}
   #community a{display:table;margin:22px auto 0}
 }
-.check-head,.count-line,#pages,#items li,.query,#statuses button{display:flex;align-items:center}
+.check-head,.count-line,.query,#statuses button{display:flex;align-items:center}
 .check-head,.count-line{justify-content:space-between;gap:12px}
 .check-head{flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
 .check-head h2{margin:0}
-.check-head span,.count-line,#position{font:13px/1.5 Consolas,monospace;color:#aaa}
+.check-head span,.count-line{font:13px/1.5 Consolas,monospace;color:#aaa}
 #statuses,.finder{display:grid;gap:8px}
 #statuses{grid-template-columns:repeat(6,1fr);margin:32px 0 18px;scroll-margin-top:18px}
 [data-state]{--accent:#eee}
@@ -109,7 +109,6 @@ details a{text-decoration:underline}
 #statuses button{background:#191919;border-radius:10px;text-align:left;padding:16px;gap:9px;flex-wrap:wrap;font-size:14px;color:#d0d0d0}
 #statuses b{flex-basis:100%;font:800 30px/1.2 Jakarta,Arial;letter-spacing:-.05em}
 .mark{color:var(--accent);font:19px/1 Arial;text-align:center;min-width:18px}
-#statuses button:hover,#pages button:enabled:hover{background:#282828}
 #statuses button[aria-pressed=true]{background:#eee;color:#111;--accent:#111}
 .finder{grid-template-columns:1fr minmax(210px,25%) minmax(154px,18%)}
 .query,.finder select{background:#171717;color:#eee;min-width:0;border:none;border-radius:8px;height:46px;padding:0 14px;gap:10px;font:15px Arial;color-scheme:dark}
@@ -121,34 +120,51 @@ details a{text-decoration:underline}
 #clear{font:14px Arial;color:#eee;white-space:nowrap;padding:12px 0}
 #clear:disabled{visibility:hidden}
 #clear:hover{text-decoration:underline}
-#items{padding:0;margin:0;list-style:none}
-#items li{padding:15px 18px;gap:18px;border-radius:8px}
-#items li:nth-child(odd){background:#151515}
-#items li:hover{background:#1c1c1c}
-#items h3{font-size:16px;line-height:1.35;margin:0 0 5px}
-#items div span{font:13px/1.4 Arial;color:#aaa}
-#items p{font-size:14px;margin-top:6px;max-width:72ch}
-#items .mark{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:color-mix(in srgb,var(--accent) 9%,transparent);flex-shrink:0}
-.state{margin-left:auto;font:13px Consolas,monospace;color:var(--accent);white-space:nowrap}
-#pages{margin-top:24px;justify-content:center;gap:20px}
-#pages button{font-size:21px;background:#191919;border-radius:8px;width:46px;height:42px}
-#pages button:disabled{opacity:.4;cursor:default}
-@media(max-width:1050px){
-  #statuses{grid-template-columns:repeat(3,1fr)}
-  #statuses b{flex-basis:auto;margin-left:auto;font-size:22px}
-}
+#track{height:7px;border-radius:8px;display:flex;gap:3px;overflow:hidden;margin:18px 0 24px}
+#track span,#statuses i{background:var(--accent)}
+#statuses{margin:0 0 15px;grid-template-columns:repeat(6,minmax(0,1fr))}
+#statuses button{padding:13px 10px;gap:7px;border-radius:7px;justify-content:center}
+#statuses i{width:7px;height:7px;flex:none;border-radius:50%}
+#statuses b{flex-basis:auto;font:600 14px Consolas,monospace;letter-spacing:0}
+#statuses button:hover{background:#252525}
+#statuses button[aria-pressed=true]{background:#eee}
+#statuses button:first-child i{display:none}
+#matches{text-transform:uppercase;letter-spacing:.09em;font-size:12px}
+#groups{position:relative;isolation:isolate}
+#groups:before{content:"";position:absolute;inset:45px auto 45px 25px;width:1px;background:#363636;z-index:-1}
+.group summary{display:grid;align-items:center;grid-template-columns:52px 1fr auto;gap:24px;padding:18px 48px 18px 0}
+.group summary:hover{text-decoration:none}
+.group summary:hover b,.group[open] summary b{color:#fff}
+.group summary b{font:800 21px/1.35 Jakarta,Arial;letter-spacing:-.035em;color:#dedede}
+.group summary:after{top:50%;transform:translateY(-50%);font:22px Arial;color:#bbb}
+.ring{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font:14px Consolas,monospace;box-shadow:0 0 0 6px var(--paper);
+ background:radial-gradient(closest-side,var(--paper) 88%,transparent 90%),conic-gradient(#a8e4c2 var(--share),#303030 0)}
+.breakdown{display:flex;gap:5px 16px;flex-wrap:wrap;margin-top:6px;font:13px/1.4 Arial;color:#bbb}
+.breakdown span:before{content:"";display:inline-block;vertical-align:2px;background:var(--accent);width:6px;height:6px;border-radius:50%;margin-right:6px}
+.ratio{font:15px Consolas,monospace;color:#ccc;white-space:nowrap}
+.group ul{display:grid;grid-template-columns:1fr 1fr;gap:22px 36px;padding:14px 12px 26px 76px;list-style:none;margin:0}
+.group li{display:flex;gap:12px}
+.group h3{margin:0 0 6px;font-size:15px;line-height:1.4}
+.group li p{font-size:14px;margin:0 0 6px;padding:0;color:#aaa;max-width:54ch}
+.state,.type{font:13px Arial;color:var(--accent)}
+.type{color:#999}
+@media(max-width:1100px){#statuses{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:720px){
-  #statuses{grid-template-columns:1fr 1fr;gap:6px;margin:24px 0 12px}
-  #statuses button{padding:12px 9px;gap:4px;font-size:13px}
-  #statuses b{font-size:18px}
+  #statuses{grid-template-columns:1fr 1fr;gap:6px}
+  #statuses button{padding:12px 6px;gap:5px;font-size:13px}
+  #statuses b{font-size:13px}
   .finder{grid-template-columns:55% 1fr}
   .query{grid-column:1/-1}
   .query input{font-size:16px}
   .finder select{font-size:14px;padding:0 6px}
-  .count-line{font-size:12px;min-height:64px}
-  #items li{display:grid;grid-template-columns:23px 1fr;gap:5px 10px;padding:13px 9px;align-items:start}
-  #items .mark{width:23px;height:23px;font-size:15px}
-  #items h3{font-size:15px}
-  .state{grid-column:2;margin:0;font-size:12px}
+  .count-line{font-size:12px;min-height:60px}
+  .group summary{grid-template-columns:38px 1fr;gap:12px;padding:15px 25px 15px 0}
+  .ring{width:38px;height:38px;font-size:12px}
+  #groups:before{left:18px}
+  .group summary b{font-size:18px}
+  .breakdown{font-size:12px;gap:3px 9px}
+  .group ul{grid-template-columns:1fr;padding:6px 0 24px 43px;gap:19px}
+  .group li{gap:7px}
+  .ratio{display:none}
   summary{font-size:16px}
 }

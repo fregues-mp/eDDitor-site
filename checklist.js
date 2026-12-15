@@ -1,95 +1,150 @@
 (() => {
   "use strict";
-  const byId = id => document.getElementById(id);
-  const query = byId("query");
-  const area = byId("area");
-  const kind = byId("kind");
-  const limit = 10;
-  let page = 0;
-  let status = "";
-  const symbols = {
-    "": "≡", "Available": "✓", "In progress": "◔", "Partial": "◐", "Pending": "◷", "Planned": "◇"
-  };
-  const hints = {
-    "": "All public features, improvements and future work",
-    "Available": "Included in the reviewed public build",
-    "In progress": "In development, outside the reviewed public build",
-    "Partial": "Some capabilities are still missing",
-    "Pending": "Awaiting validation or measurements",
-    "Planned": "Proposed for future development, without a release date"
-  };
-  function create(tag, text, className) {
+  const $ = id => document.getElementById(id);
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
+  const endpoint = (local ? location.origin : "https://162.35.161.178") + "/admin/checklist.json";
+  const symbols = {"Available":"✓", "In progress":"◔", "Partial":"◐", "Pending":"◷", "Planned":"◇"};
+  const states = Object.keys(symbols);
+  const query = $("query"), area = $("area"), kind = $("kind");
+  const expanded = new Set();
+  let status = "", doc, loading = false;
+  function make(tag, text, className) {
     const node = document.createElement(tag);
-    if (text) node.textContent = text;
+    if (text !== undefined) node.textContent = text;
     if (className) node.className = className;
     return node;
   }
-  function icon(state) {
-    const glyph = create("span", symbols[state], "mark");
-    glyph.setAttribute("aria-hidden", "true");
-    return glyph;
-  }
-  for (const name of new Set(clientChecklist.map(item => item.area))) area.add(new Option(name, name));
-  const filters = Object.keys(symbols).map(state => {
-    const button = create("button");
-    button.title = hints[state];
+  const count = (rows, state) => state ? rows.filter(item => item.status === state).length : rows.length;
+  const filters = ["", ...states].map(state => {
+    const button = make("button");
     button.dataset.state = state;
-    button.append(icon(state), create("span", state || "All items"), create("b"));
-    button.onclick = () => { status = state; refresh(); };
-    byId("statuses").append(button);
+    button.append(make("i"), make("span", state || "All"), make("b"));
+    button.onclick = () => { status = state; render(); };
+    $("statuses").append(button);
     return button;
   });
-  function render() {
-    const words = query.value.trim().toLowerCase().split(/\s+/);
-    const subset = clientChecklist.filter(item => {
-      if ((area.value && area.value !== item.area) || (kind.value && kind.value !== item.type)) return false;
-      const text = Object.values(item).join(" ").toLowerCase();
-      return words.every(word => text.includes(word));
+  function itemRow(item) {
+    const li = make("li");
+    li.dataset.state = item.status;
+    const mark = make("span", symbols[item.status], "mark");
+    mark.setAttribute("aria-hidden","true");
+    const body = make("div");
+    body.append(make("h3", item.title));
+    if (item.info) body.append(make("p", item.info));
+    body.append(make("span", item.status, "state"),make("span", " · " + item.type, "type"));
+    li.append(mark, body);
+    return li;
+  }
+  function groupPanel(group, rows, index, filtering) {
+    const panel = make("details","", "group");
+    const header = make("summary");
+    const title = make("div");
+    const available = count(group.items,"Available");
+    const percent = Math.round(100 * available / group.items.length);
+    const ring = make("span", String(index + 1).padStart(2,"0"), "ring");
+    ring.style.setProperty("--share", percent + "%");
+    ring.setAttribute("aria-hidden","true");
+    title.append(make("b",group.name));
+    const counts = make("span", undefined, "breakdown");
+    for (const state of states) {
+      const amount = count(rows,state);
+      if (!amount) continue;
+      const part = make("span",amount + " " + state.toLowerCase());
+      part.dataset.state = state;
+      counts.append(part);
+    }
+    title.append(counts);
+    const progress = make("span", available + " / " + group.items.length, "ratio");
+    progress.setAttribute("aria-label",available + " of " + group.items.length + " available");
+    header.append(ring,title,progress);
+    const items = make("ul");
+    items.append(...rows.map(itemRow));
+    panel.append(header,items);
+    panel.open = filtering || expanded.has(group.id);
+    header.dataset.group = group.id;
+    header.addEventListener("click", () => {
+      if (!filtering) panel.open ? expanded.delete(group.id) : expanded.add(group.id);
     });
+    return panel;
+  }
+  function render() {
+    if (!doc) return;
+    const words = query.value.trim().toLowerCase().split(/\s+/);
+    const filtering = Boolean(words[0] || status || area.value || kind.value);
+    const groups = doc.categories.map((group,index) => {
+      const rows = group.items.filter(item => {
+        if ((area.value && group.id !== area.value) || (kind.value && item.type !== kind.value)) return false;
+        const text = [group.name, item.title, item.info, item.type, item.status].join(" ").toLowerCase();
+        return words.every(word => text.includes(word));
+      });
+      return {group, rows, index};
+    });
+    const subset = groups.flatMap(section => section.rows);
     for (const button of filters) {
       const state = button.dataset.state;
       button.setAttribute("aria-pressed", String(status === state));
-      button.querySelector("b").textContent = state ? subset.filter(row => row.status === state).length : subset.length;
+      button.querySelector("b").textContent = count(subset,state);
     }
-    const rows = subset.filter(row => !status || row.status === status);
-    const start = page * limit;
-    const end = Math.min(start + limit, rows.length);
-    byId("matches").textContent = rows.length ? (start + 1) + "–" + end + " of " + rows.length + " · " + hints[status] : "No matches. Try a different search or reset the filters.";
-    byId("clear").disabled = !status && !query.value && !area.value && !kind.value;
-    const list = byId("items");
-    list.replaceChildren();
-    for (const row of rows.slice(start, end)) {
-      const li = create("li");
-      li.dataset.state = row.status;
-      const label = create("div");
-      label.append(create("h3", row.title), create("span", row.area + "  ·  " + row.type));
-      if (row.info) label.append(create("p", row.info));
-      li.append(icon(row.status), label, create("span", row.status, "state"));
-      list.append(li);
+    const panels = [];
+    for (const {group,rows,index} of groups) {
+      const matches = status ? rows.filter(row => row.status === status) : rows;
+      if (matches.length) panels.push(groupPanel(group,matches,index,filtering));
     }
-    byId("pages").hidden = rows.length <= limit;
-    byId("position").textContent = (page + 1) + " / " + Math.ceil(rows.length / limit);
-    byId("previous").disabled = !page;
-    byId("next").disabled = end === rows.length;
+    $("groups").replaceChildren(...panels);
+    const n = count(subset,status);
+    $("matches").textContent = !filtering ? "Explore by category" : n ?
+      n + (n === 1 ? " match" : " matches") : "No matches. Try another search.";
+    $("clear").disabled = !filtering;
   }
-  function refresh() {
-    page = 0;
+  function apply(next) {
+    if (!Number.isSafeInteger(next.revision) || !Array.isArray(next.categories)) throw Error();
+    const active = document.activeElement.closest("summary")?.dataset.group;
+    const rows = next.categories.flatMap(group => group.items);
+    const selected = area.value;
+    area.replaceChildren(new Option("All categories",""));
+    for (const group of next.categories) if (group.items.length) area.add(new Option(group.name, group.id));
+    if ([...area.options].some(option => option.value === selected)) area.value = selected;
+    doc = next;
+    $("review").textContent = "Reviewed build v" + doc.version + " · Updated " + doc.updated;
+    $("check-controls").hidden = $("progress").hidden = !rows.length;
+    $("total").textContent = count(rows,"Available") + " of " + rows.length + " items available in the reviewed build";
+    $("track").replaceChildren();
+    for (const state of states) {
+      const amount = count(rows,state);
+      if (!amount) continue;
+      const segment = make("span");
+      segment.dataset.state = state;
+      segment.style.flex = String(amount);
+      $("track").append(segment);
+    }
     render();
+    if (active) [...$("groups").querySelectorAll("summary")].find(el => el.dataset.group === active)?.focus({preventScroll:true});
   }
-  function move(delta) {
-    page += delta;
-    render();
-    byId("matches").focus({ preventScroll:true });
-    byId("statuses").scrollIntoView({block:"start"});
+  async function sync() {
+    if (loading || document.hidden) return;
+    loading = true;
+    try {
+      const response = await fetch(endpoint + (doc ? "?since=" + doc.revision : ""), {
+        credentials:"omit", cache:"no-store", signal:AbortSignal.timeout(8000)
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (!doc || data.revision !== doc.revision) apply(data);
+      $("sync-message").hidden = Boolean($("groups").childElementCount || doc.categories.some(g => g.items.length));
+      $("sync-message").textContent = "No checklist items published yet.";
+    } catch {
+      $("sync-message").hidden = false;
+      $("sync-message").textContent = doc ? "Showing the last loaded checklist. Retrying automatically." : "Checklist unavailable. Retrying automatically.";
+    } finally { loading = false; }
   }
-  byId("matches").tabIndex = -1;
-  byId("previous").onclick = () => move(-1);
-  byId("next").onclick = () => move(1);
-  query.oninput = area.onchange = kind.onchange = refresh;
-  byId("clear").onclick = () => {
+  query.oninput = area.onchange = kind.onchange = render;
+  $("clear").onclick = () => {
     query.value = area.value = kind.value = status = "";
-    refresh();
+    render();
     query.focus();
   };
-  refresh();
+  document.addEventListener("visibilitychange",sync);
+  window.addEventListener("pageshow",event => { if (event.persisted) sync(); });
+  setInterval(sync,30000);
+  sync();
 })();
