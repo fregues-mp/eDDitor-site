@@ -19,11 +19,11 @@
 <link rel="preload" href="prototype/jakarta-800.ttf" as="font" type="font/ttf" crossorigin>
 <title>eDDitor Download</title>
 <link rel="icon" type="image/png" sizes="48x48" href="favicon.png">
-<link rel="stylesheet" href="prototype/style.css?v=5">
+<link rel="stylesheet" href="prototype/style.css?v=6">
 <script defer src="prototype/motion.js"></script>
 <script defer src="prototype/page.js?v=4"></script>
 <script defer src="footer.js"></script>
-<script defer src="studio.js?v=6"></script>
+<script defer src="studio.js?v=7"></script>
 <script defer src="checklist.js?v=5"></script>
 </head>
 <body>
@@ -38,6 +38,11 @@
         <div>
           <a class="download" aria-disabled="true" aria-describedby="build"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10l-5 7z M3 15v6h18v-6"/></svg><span>Download for Windows</span></a>
           <small id="build" role="status">Windows x64 · Portable ZIP</small>
+          <details id="package-details">
+            <summary>Requirements &amp; verification</summary>
+            <p>64-bit Windows · OpenGL 3.3 or Vulkan graphics recommended. Extract the ZIP to a writable folder before opening eDDitor.exe.</p>
+            <div id="zip-hash" hidden><strong>ZIP SHA-256</strong><code></code><button type="button">Copy SHA-256</button></div>
+          </details>
           <button id="retry" hidden>Check again</button>
           <noscript>Enable JavaScript to check the public download.</noscript>
         </div>

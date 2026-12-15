@@ -6,11 +6,22 @@
   const version = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
   const download = $(".download");
   const retry = $("#retry");
+  const checksum = $("#zip-hash");
+  const copy = checksum.querySelector("button");
+  copy.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(checksum.querySelector("code").textContent);
+      copy.textContent = "Copied";
+    } catch {
+      copy.textContent = "Select the hash above to copy";
+    }
+  };
   function unavailable(paused) {
+    checksum.hidden = true;
     download.removeAttribute("href");
     download.setAttribute("aria-disabled", "true");
     $(".download span").textContent = paused ? "Downloads paused" : "Download unavailable";
-    $("#build").textContent = "Windows x64 · Portable ZIP";
+    $("#build").textContent = paused ? "Downloads are temporarily paused. Please check back later." : "Could not reach the download service. Check your connection or try again shortly.";
     retry.hidden = false;
   }
   let loading = false;
@@ -35,6 +46,11 @@
     const validInvite = typeof data.discord === "string" && /^https:\/\/discord\.gg\/[\w-]+$/.test(data.discord);
     invitations.forEach((link,i) => link.href = validInvite ? data.discord : defaults[i]);
     if (data.available !== false && typeof data.version === "string" && version.test(data.version) && Number.isSafeInteger(data.size) && data.size > 0) {
+      checksum.hidden = !/^[a-f0-9]{64}$/.test(data.sha256);
+      if (!checksum.hidden && checksum.querySelector("code").textContent !== data.sha256) {
+        checksum.querySelector("code").textContent = data.sha256;
+        copy.textContent = "Copy SHA-256";
+      }
       download.href = origin + "/updates/windows-x64/portable/eDDitor-" + data.version + "-win64.zip";
       download.removeAttribute("aria-disabled");
       $(".download span").textContent = "Download for Windows";
