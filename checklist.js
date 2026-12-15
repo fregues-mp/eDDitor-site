@@ -1,11 +1,26 @@
-(() => {
+function mountClientChecklist(root, preview) {
   "use strict";
-  const $ = id => document.getElementById(id);
+  root.innerHTML = `
+    <header class="check-head">
+      <h2 id="check-title">Client checklist</h2>
+      <span id="review"></span>
+    </header>
+    <div id="progress" hidden>
+      <p id="total"></p>
+      <div id="track" aria-hidden="true"></div>
+    </div>
+    <p id="sync-message" role="status">Loading checklist…</p>
+    <div id="check-controls" hidden>
+    <div id="statuses" role="group" aria-label="Filter by status"></div>
+    <div class="count-line"><span id="matches" role="status"></span><button id="clear">Reset filters</button></div>
+    </div>
+    <div id="groups"></div>
+`;
+  const $ = id => root.querySelector("#" + id);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const endpoint = (local ? location.origin : "https://162.35.161.178") + "/admin/checklist.json";
   const symbols = {"Available":"✓", "In progress":"◔", "Partial":"◐", "Pending":"◷", "Planned":"◇"};
   const states = Object.keys(symbols);
-  const query = $("query"), area = $("area"), kind = $("kind");
   const expanded = new Set();
   let status = "", doc, loading = false;
   function make(tag, text, className) {
@@ -32,6 +47,16 @@
     body.append(make("h3", item.title));
     if (item.info) body.append(make("p", item.info));
     body.append(make("span", item.status, "state"),make("span", " · " + item.type, "type"));
+    const tags = make("div", undefined, "tags");
+    for (const tag of [item.priority, item.usage]) {
+      if (tag) tags.append(make("span", tag, tag === "Essential" ? "essential" : ""));
+    }
+    if (item.metric) {
+      const result = make("div",undefined,"metric");
+      result.append(make("b",item.metric),make("p",item.context));
+      body.append(result);
+    }
+    body.append(tags);
     li.append(mark, body);
     return li;
   }
@@ -69,16 +94,8 @@
   }
   function render() {
     if (!doc) return;
-    const words = query.value.trim().toLowerCase().split(/\s+/);
-    const filtering = Boolean(words[0] || status || area.value || kind.value);
-    const groups = doc.categories.map((group,index) => {
-      const rows = group.items.filter(item => {
-        if ((area.value && group.id !== area.value) || (kind.value && item.type !== kind.value)) return false;
-        const text = [group.name, item.title, item.info, item.type, item.status].join(" ").toLowerCase();
-        return words.every(word => text.includes(word));
-      });
-      return {group, rows, index};
-    });
+    const filtering = Boolean(status);
+    const groups = doc.categories.map((group,index) => ({group,rows:group.items,index}));
     const subset = groups.flatMap(section => section.rows);
     for (const button of filters) {
       const state = button.dataset.state;
@@ -93,17 +110,13 @@
     $("groups").replaceChildren(...panels);
     const n = count(subset,status);
     $("matches").textContent = !filtering ? "Explore by category" : n ?
-      n + (n === 1 ? " match" : " matches") : "No matches. Try another search.";
+      n + (n === 1 ? " match" : " matches") : "No items with this status.";
     $("clear").disabled = !filtering;
   }
   function apply(next) {
     if (!Number.isSafeInteger(next.revision) || !Array.isArray(next.categories)) throw Error();
     const active = document.activeElement.closest("summary")?.dataset.group;
     const rows = next.categories.flatMap(group => group.items);
-    const selected = area.value;
-    area.replaceChildren(new Option("All categories",""));
-    for (const group of next.categories) if (group.items.length) area.add(new Option(group.name, group.id));
-    if ([...area.options].some(option => option.value === selected)) area.value = selected;
     doc = next;
     $("review").textContent = "Reviewed build v" + doc.version + " · Updated " + doc.updated;
     $("check-controls").hidden = $("progress").hidden = !rows.length;
@@ -137,14 +150,20 @@
       $("sync-message").textContent = doc ? "Showing the last loaded checklist. Retrying automatically." : "Checklist unavailable. Retrying automatically.";
     } finally { loading = false; }
   }
-  query.oninput = area.onchange = kind.onchange = render;
   $("clear").onclick = () => {
-    query.value = area.value = kind.value = status = "";
+    status = "";
     render();
-    query.focus();
+    filters[0].focus();
   };
+  if (preview) {
+    apply(preview);
+    $("sync-message").hidden = true;
+    if (!$("groups").childElementCount) $("groups").textContent = "No checklist items published yet.";
+    return;
+  }
   document.addEventListener("visibilitychange",sync);
   window.addEventListener("pageshow",event => { if (event.persisted) sync(); });
   setInterval(sync,30000);
   sync();
-})();
+}
+if (document.getElementById("checklist")) mountClientChecklist(document.getElementById("checklist"));

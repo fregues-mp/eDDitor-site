@@ -58,7 +58,7 @@ small{display:block;width:248px;text-align:center;word-spacing:3px}
 .skip:focus{top:16px}
 h1{white-space:nowrap}
 h1 sup{font:600 15px Arial;letter-spacing:0;vertical-align:top;position:relative;top:1.7em;margin-left:-.8em}
-.intro p{max-width:460px;text-shadow:0 1px 5px #000;overflow-wrap:anywhere}
+
 .actions{display:flex;gap:28px;margin:32px 0 14px}
 .download{margin:0;width:266px}
 .download[aria-disabled]{cursor:default;background:#bbb}
@@ -73,8 +73,8 @@ h1 sup{font:600 15px Arial;letter-spacing:0;vertical-align:top;position:relative
 .block h2{font:800 clamp(32px,3.25vw,54px)/1.14 Jakarta,Arial;letter-spacing:-.052em;margin-bottom:28px}
 summary{cursor:pointer;list-style:none;position:relative;padding:16px 26px 16px 0;font-size:18px;font-weight:bold;color:#eee}
 summary::-webkit-details-marker{display:none}
-summary:after{content:"+";position:absolute;right:3px;top:16px}
-details[open]>summary:after{content:"−"}
+summary:after{content:"▸";position:absolute;right:3px;top:16px}
+details[open]>summary:after{content:"▾"}
 .block p{font-size:16px;line-height:1.6;color:var(--copy)}
 details p{padding:0 18px 16px 0}
 details a{text-decoration:underline}
@@ -93,12 +93,12 @@ details a{text-decoration:underline}
   .split h2{margin-bottom:8px}
   #community a{display:table;margin:22px auto 0}
 }
-.check-head,.count-line,.query,#statuses button{display:flex;align-items:center}
+.check-head,.count-line,#statuses button{display:flex;align-items:center}
 .check-head,.count-line{justify-content:space-between;gap:12px}
 .check-head{flex-wrap:wrap;align-items:baseline;margin-bottom:12px}
 .check-head h2{margin:0}
 .check-head span,.count-line{font:13px/1.5 Consolas,monospace;color:#aaa}
-#statuses,.finder{display:grid;gap:8px}
+#statuses{display:grid;gap:8px}
 #statuses{grid-template-columns:repeat(6,1fr);margin:32px 0 18px;scroll-margin-top:18px}
 [data-state]{--accent:#eee}
 [data-state="Available"]{--accent:#a8e4c2}
@@ -110,17 +110,11 @@ details a{text-decoration:underline}
 #statuses b{flex-basis:100%;font:800 30px/1.2 Jakarta,Arial;letter-spacing:-.05em}
 .mark{color:var(--accent);font:19px/1 Arial;text-align:center;min-width:18px}
 #statuses button[aria-pressed=true]{background:#eee;color:#111;--accent:#111}
-.finder{grid-template-columns:1fr minmax(210px,25%) minmax(154px,18%)}
-.query,.finder select{background:#171717;color:#eee;min-width:0;border:none;border-radius:8px;height:46px;padding:0 14px;gap:10px;font:15px Arial;color-scheme:dark}
-.query input{border:0;background:none;min-width:0;flex:1;color:inherit;font:inherit}
-.query input::placeholder{color:#aaa}
-.query:focus-within{outline:2px solid white}
-.query input:focus{outline:none}
 .count-line{min-height:54px;margin:4px 0}
 #clear{font:14px Arial;color:#eee;white-space:nowrap;padding:12px 0}
 #clear:disabled{visibility:hidden}
 #clear:hover{text-decoration:underline}
-#track{height:7px;border-radius:8px;display:flex;gap:3px;overflow:hidden;margin:18px 0 24px}
+#track{position:relative;height:9px;border-radius:8px;display:flex;gap:3px;overflow:hidden;margin:18px 0 24px}
 #track span,#statuses i{background:var(--accent)}
 #statuses{margin:0 0 15px;grid-template-columns:repeat(6,minmax(0,1fr))}
 #statuses button{padding:13px 10px;gap:7px;border-radius:7px;justify-content:center}
@@ -153,10 +147,6 @@ details a{text-decoration:underline}
   #statuses{grid-template-columns:1fr 1fr;gap:6px}
   #statuses button{padding:12px 6px;gap:5px;font-size:13px}
   #statuses b{font-size:13px}
-  .finder{grid-template-columns:55% 1fr}
-  .query{grid-column:1/-1}
-  .query input{font-size:16px}
-  .finder select{font-size:14px;padding:0 6px}
   .count-line{font-size:12px;min-height:60px}
   .group summary{grid-template-columns:38px 1fr;gap:12px;padding:15px 25px 15px 0}
   .ring{width:38px;height:38px;font-size:12px}
@@ -168,3 +158,19 @@ details a{text-decoration:underline}
   .ratio{display:none}
   summary{font-size:16px}
 }
+
+#track:after{content:"";position:absolute;inset:0 -24px;pointer-events:none;
+  background:repeating-linear-gradient(105deg,#fff3 0 6px,transparent 6px 22px);
+  background-size:22.776px 100%;animation:progress-glide 2.4s linear infinite}
+@keyframes progress-glide{to{transform:translateX(22.776px)}}
+.motion-paused #track:after{animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){#track:after{animation:none}}
+.group li>div{min-width:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tags span{border-radius:5px;padding:4px 7px;background:#202020;color:#ccc;font:12px/1.2 Arial}
+.tags .essential{color:#b9efd4;background:#183027}
+.metric{margin-top:10px;padding:12px 14px;background:#141916;border-radius:8px}
+.metric b{display:block;color:#b4edce;letter-spacing:-.025em;font:800 17px Jakarta,Arial}
+.group .metric p{font:13px/1.5 Arial;color:#bfc9c3;margin:6px 0 0}
+:host{display:block;background:#0b0b0b;color:#fafafa;font:16px Arial,sans-serif;--paper:#0b0b0b;--copy:#c9c9c9;--ink:#fafafa}
+:host .block{padding:32px 0;width:92%}

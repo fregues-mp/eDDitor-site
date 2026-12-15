@@ -16,12 +16,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="prototype/jakarta-800.ttf" as="font" type="font/ttf" crossorigin>
 <title>eDDitor — Map Editor for Windows</title>
-<link rel="stylesheet" href="prototype/style.css?v=3">
+<link rel="stylesheet" href="prototype/style.css?v=4">
 <script defer src="prototype/motion.js"></script>
-<script defer src="prototype/page.js"></script>
+<script defer src="prototype/page.js?v=4"></script>
 <script defer src="footer.js"></script>
-<script defer src="studio.js?v=2"></script>
-<script defer src="checklist.js?v=3"></script>
+<script defer src="studio.js?v=4"></script>
+<script defer src="checklist.js?v=4"></script>
 </head>
 <body>
 
@@ -31,58 +31,26 @@
     <div id="scene" aria-hidden="true"><canvas id="night"></canvas></div>
     <div class="wrap intro">
       <h1>eDDitor <sup>alpha</sup></h1>
-      <p id="headline">Build, animate and test your maps in one editor.</p>
       <div class="actions">
         <div>
-          <a class="download" aria-disabled="true" aria-describedby="build"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg><span>Download for Windows</span></a>
+          <a class="download" aria-disabled="true" aria-describedby="build"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 7h10l-5 7z M3 15v6h18v-6"/></svg><span>Download for Windows</span></a>
           <small id="build" role="status">Windows x64 · Portable ZIP</small>
           <button id="retry" hidden>Check again</button>
           <noscript>Enable JavaScript to check the public download.</noscript>
         </div>
-        <a href="#checklist" class="tour">Client checklist ↓</a>
+        <a href="#checklist" class="tour">Client checklist ▾</a>
       </div>
     </div>
     <button id="motion" aria-label="Pause scenery" title="Pause scenery">Ⅱ</button>
   </section>
   <section id="checklist" class="wrap block" aria-labelledby="check-title">
-    <header class="check-head">
-      <h2 id="check-title">Client checklist</h2>
-      <span id="review"></span>
-    </header>
-    <div id="progress" hidden>
-      <p id="total"></p>
-      <div id="track" aria-hidden="true"></div>
-    </div>
-    <p id="sync-message" role="status">Loading checklist…</p>
-    <div id="check-controls" hidden>
-    <div id="statuses" role="group" aria-label="Filter by status"></div>
-    <div class="finder">
-      <label class="query"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
-        <input type="search" id="query" aria-label="Search the checklist" placeholder="Search the checklist…" maxlength="120">
-      </label>
-      <select id="area" aria-label="Filter by area"><option value="">All categories</option></select>
-      <select id="kind" aria-label="Filter by type"><option value="">All types</option><option value="Feature">Features</option><option value="Improvement">Improvements</option></select>
-    </div>
-    <div class="count-line"><span id="matches" role="status"></span><button id="clear">Reset filters</button></div>
-    </div>
-    <div id="groups"></div>
     <noscript>Enable JavaScript to explore the client checklist.</noscript>
-  </section>
-  <section id="guide" class="wrap block split">
-    <h2>Getting started</h2>
-    <div>
-      <details><summary>Will my map work in other clients?</summary><p>Use Map Compatibility to generate supported visuals while retaining editable source layers. Keep a separate copy and test the exported map in the target client, especially when using effects.</p></details>
-      <details><summary>How do we edit and test the same map?</summary><p>Join the same Editor Server and ask the host for editing access. Start Run to test the map together. Each mapper can undo their own strokes.</p></details>
-      <details><summary>How can I shrink a map without losing the original?</summary><p>Open Map Tools and choose Compact Map. Review unused layers, atlas cells and resources. The result opens in a separate tab so you can compare it before saving.</p></details>
-      <details><summary>Can I recover an interrupted editor recording?</summary><p>Keep a copy of the recording. The Editor Demo player can recover the intact portion, but edits beyond the last complete recorded state may be missing.</p></details>
-      <details><summary>How do I report a bug?</summary><p>Share your client version, steps to reproduce the issue and a screenshot on <a href="https://discord.gg/rec9Byv4cK">Discord</a>. Remove personal details before posting.</p></details>
-    </div>
   </section>
   <section id="community" class="wrap block">
     <h2>Join the community</h2>
     <p>Show your maps, suggest a tool or follow development on Discord.</p>
-    <a class="invite" href="https://discord.gg/rec9Byv4cK">Join Discord ↗</a>
-    <a href="#download">Back to download ↑</a>
+    <a class="invite" href="https://discord.gg/rec9Byv4cK">Join Discord ▸</a>
+    <a href="#download">Back to download ▴</a>
   </section>
 </main>
 <footer class="wrap" id="site-footer" data-inline>

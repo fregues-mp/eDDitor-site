@@ -27,7 +27,6 @@
       unavailable(false);
       return;
     }
-    if (data.headline) $("#headline").textContent = data.headline;
     if (/^https:\/\/discord\.gg\/[\w-]+$/.test(data.discord))
       document.querySelectorAll('a[href^="https://discord.gg/"]').forEach(link => link.href = data.discord);
     if (data.available !== false && version.test(data.version) && Number.isSafeInteger(data.size) && data.size > 0) {

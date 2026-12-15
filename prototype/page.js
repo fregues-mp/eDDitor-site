@@ -1,6 +1,7 @@
 const toggle = document.querySelector("#motion");
 let paused = reduced.matches;
 function motionControl() {
+  document.documentElement.classList.toggle("motion-paused", paused);
   toggle.textContent = paused ? "▶" : "Ⅱ";
   toggle.title = paused ? "Play scenery" : "Pause scenery";
   toggle.setAttribute("aria-label", toggle.title);
