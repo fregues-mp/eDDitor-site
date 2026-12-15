@@ -1,5 +1,5 @@
 # eDDitor
 
-[Download eDDitor for Windows](https://fregues-mp.github.io/eDDitor-site/)
+[Download eDDitor for Windows](https://fregues-mp.github.io/eDDitor-site/) · [Client checklist](https://fregues-mp.github.io/eDDitor-site/#checklist)
 
-The download and release history follow the public Windows channel. No client binaries are stored here.
+The download follows the public Windows channel. The checklist names the build reviewed. No client binaries are stored here.

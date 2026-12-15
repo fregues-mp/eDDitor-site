@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#0b0b0b">
-<meta name="description" content="Build terrain, animate artwork and test maps with friends in eDDitor. Explore the tools, browse Library highlights and download the portable Windows x64 editor.">
+<meta name="description" content="Build terrain, animate artwork and test maps with friends in eDDitor. Browse the client checklist and download the portable Windows x64 editor.">
 <link rel="canonical" href="https://fregues-mp.github.io/eDDitor-site/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fregues-mp.github.io/eDDitor-site/">
@@ -16,15 +16,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="prototype/jakarta-800.ttf" as="font" type="font/ttf" crossorigin>
 <title>eDDitor — Map Editor for Windows</title>
-<link rel="stylesheet" href="prototype/style.css">
+<link rel="stylesheet" href="prototype/style.css?v=2">
 <script defer src="prototype/motion.js"></script>
 <script defer src="prototype/page.js"></script>
 <script defer src="footer.js"></script>
-  <script defer src="studio.js"></script>
+<script defer src="studio.js?v=2"></script>
+<script defer src="checklist-data.js"></script>
+<script defer src="checklist.js"></script>
 </head>
 <body>
 
-<a class="skip" href="#tools">Skip to editor features</a>
+<a class="skip" href="#checklist">Skip to client checklist</a>
 <main id="download">
   <section class="hero" aria-label="Download">
     <div id="scene" aria-hidden="true"><canvas id="night"></canvas></div>
@@ -38,47 +40,40 @@
           <button id="retry" hidden>Check again</button>
           <noscript>Enable JavaScript to check the public download.</noscript>
         </div>
-        <a href="#tools" class="tour">Explore the editor ↓</a>
+        <a href="#checklist" class="tour">Client checklist ↓</a>
       </div>
     </div>
     <button id="motion" aria-label="Pause scenery" title="Pause scenery">Ⅱ</button>
   </section>
-  <section class="wrap block tools" id="tools">
-    <div>
-      <h2>Inside eDDitor</h2>
-      <div id="categories">
-        <button data-demo="design" aria-pressed="true">Design<span>Select tiles with the lasso, draw shapes and transform groups of quads together.</span></button>
-        <button data-demo="terrain" aria-pressed="false">Terrain<span>Draw a path, choose a procedural tileset and use AutoRule or AutoFrames to finish the edges.</span></button>
-        <button data-demo="animation" aria-pressed="false">Animation<span>Place keyframes on the timeline and adjust envelope curves to control movement.</span></button>
-        <button data-demo="effects" aria-pressed="false">Effects<span>Layer particles, lighting and masks to give a scene depth.</span></button>
-        <button data-demo="collaboration" aria-pressed="false">Collaboration<span>Join the same editor server to build together and share rules with other creators.</span></button>
-        <button data-demo="library" aria-pressed="false">Library<span>Browse shared artwork, choose a tileset and reuse assets in your project.</span></button>
-        <button data-demo="testing" aria-pressed="false">Testing<span>Try a jump, inspect collisions and return to the map to adjust the landing.</span></button>
-      </div>
+  <section id="checklist" class="wrap block" aria-labelledby="check-title">
+    <header class="check-head">
+      <h2 id="check-title">Client checklist</h2>
+      <span>Reviewed Dec 15, 2026 · v0.3.5</span>
+    </header>
+    <p>Explore features and improvements in the reviewed build, work in progress and future plans.</p>
+    <div id="statuses" role="group" aria-label="Filter by status"></div>
+    <div class="finder">
+      <label class="query"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+        <input type="search" id="query" aria-label="Search the checklist" placeholder="Search the checklist…" maxlength="120">
+      </label>
+      <select id="area" aria-label="Filter by area"><option value="">All areas</option></select>
+      <select id="kind" aria-label="Filter by type"><option value="">All types</option><option value="Feature">Features</option><option value="Improvement">Improvements</option></select>
     </div>
-    <figure>
-      <video id="demo" muted playsinline controls preload="none" poster="feature-images/desenho.webp" aria-label="Design tools"></video>
-      <figcaption><span id="caption">Design</span><button id="expand">Enlarge ↗</button></figcaption>
-    </figure>
-  </section>
-  <section id="gallery" class="wrap block">
-    <h2>Made with eDDitor</h2>
-    <p id="collection">Scenes from the editor</p>
-    <div id="cards"></div>
-  </section>
-  <section id="updates" class="wrap block split">
-    <div><h2>What’s new</h2><p id="notice"></p></div>
-    <div id="history" aria-live="polite">Checking for public releases…</div>
+    <div class="count-line"><span id="matches" role="status"></span><button id="clear">Reset filters</button></div>
+    <ul id="items"></ul>
+    <nav id="pages" aria-label="Checklist pages">
+      <button id="previous" aria-label="Previous page">←</button><span id="position"></span><button id="next" aria-label="Next page">→</button>
+    </nav>
+    <noscript>Enable JavaScript to explore the client checklist.</noscript>
   </section>
   <section id="guide" class="wrap block split">
     <h2>Getting started</h2>
     <div>
-      <details open><summary>How do I install eDDitor?</summary><p>Download the Windows x64 ZIP, extract the entire folder and open <code>eDDitor.exe</code>. Keep the data folder and libraries beside the executable. No installer is needed.</p></details>
-      <details><summary>Is eDDitor free?</summary><p>Yes. You can download the editor and start building maps for free.</p></details>
-      <details><summary>Can I use my existing maps?</summary><p>Open a .map file and use Save As to keep a separate copy. Check compatibility before sharing a map that uses editor-specific features.</p></details>
-      <details><summary>Can I edit with friends?</summary><p>Find an Editor Server in the server browser and join the same room. Ask the host for editing access if the room is restricted.</p></details>
+      <details><summary>Will my map work in other clients?</summary><p>Use Map Compatibility to generate supported visuals while retaining editable source layers. Keep a separate copy and test the exported map in the target client, especially when using effects.</p></details>
+      <details><summary>How do we edit and test the same map?</summary><p>Join the same Editor Server and ask the host for editing access. Start Run to test the map together. Each mapper can undo their own strokes.</p></details>
+      <details><summary>How can I shrink a map without losing the original?</summary><p>Open Map Tools and choose Compact Map. Review unused layers, atlas cells and resources. The result opens in a separate tab so you can compare it before saving.</p></details>
+      <details><summary>Can I recover an interrupted editor recording?</summary><p>Keep a copy of the recording. The Editor Demo player can recover the intact portion, but edits beyond the last complete recorded state may be missing.</p></details>
       <details><summary>How do I report a bug?</summary><p>Share your client version, steps to reproduce the issue and a screenshot on <a href="https://discord.gg/rec9Byv4cK">Discord</a>. Remove personal details before posting.</p></details>
-      <details><summary>Where are my maps saved?</summary><p>Open the map file browser and look in the maps folder of your save directory. If you used Save As, check the folder you chose there.</p></details>
     </div>
   </section>
   <section id="community" class="wrap block">
@@ -88,16 +83,10 @@
     <a href="#download">Back to download ↑</a>
   </section>
 </main>
-<dialog aria-labelledby="work-title">
-  <header><h2 id="work-title"></h2><button id="close" aria-label="Close preview">×</button></header>
-  <div id="media"></div>
-  <p id="credit"></p>
-  <a id="permalink">Link to resource</a>
-</dialog>
 <footer class="wrap" id="site-footer" data-inline>
   <div class="footer-grid">
   <div><strong>eDDitor</strong><p>Map editor for Windows</p></div>
-  <section><h2>Client</h2><a href="#download">Windows x64 · Portable ZIP</a><a href="#updates">Release history</a></section>
+  <section><h2>Client</h2><a href="#download">Windows x64 · Portable ZIP</a><a href="#checklist">Client checklist</a></section>
   <section><h2>Project</h2><a href="https://github.com/fregues-mp">Created by fregues</a><a href="https://discord.gg/rec9Byv4cK">Discord</a></section>
   <section><h2>Legal</h2><a data-expand href="./privacy.html">Privacy Policy</a><a data-expand href="./terms.html">Terms of Service</a><a data-expand href="./terms.html#licenses">Third-party licenses</a></section>
   </div>
