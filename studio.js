@@ -5,6 +5,63 @@
   const origin = local ? location.origin : "https://162.35.161.178";
   const version = /^\d{1,5}\.\d{1,5}\.\d{1,5}$/;
   const download = $(".download");
+  // One random token per page load. Never persist it or send a referring URL.
+  function measureVisits() {
+    if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || navigator.webdriver ||
+        !window.crypto?.getRandomValues) return;
+    const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,"0")).join("");
+    let source = "direct";
+    if (document.referrer) {
+      const host = new URL(document.referrer).hostname;
+      const from = name => host === name || host.endsWith("." + name);
+      if (from("discord.com") || from("discord.gg")) source = "discord";
+      else if (from("github.com") || from("github.io")) source = "github";
+      else if (from("bing.com") || from("duckduckgo.com") || /(^|[.])google[.][a-z.]+$/.test(host)) source = "search";
+      else if (from("youtube.com") || from("youtu.be")) source = "youtube";
+      else if (from("reddit.com") || from("x.com") || from("instagram.com") || from("facebook.com")) source = "social";
+      else source = "other";
+    }
+    const campaign = new URLSearchParams(location.search).get("utm_source")?.toLowerCase();
+    if (["discord","github","youtube","social","search"].includes(campaign)) source = campaign;
+    let visible = null, elapsed = 0, timer, started = null;
+    function send(click = false) {
+      const now = performance.now();
+      if (visible === null || now - started >= 86400000) return;
+      elapsed += Math.max(0, now - visible);
+      visible = now;
+      const args = new URLSearchParams({visit:token, ref:source, seconds:Math.floor(elapsed/1000), click:click ? 1 : 0});
+      fetch(origin+"/site/visit?"+args, {method:"POST",mode:"no-cors",credentials:"omit",
+        referrerPolicy:"origin",keepalive:true}).catch(()=>{});
+    }
+    function display() {
+      if (document.visibilityState !== "visible" || visible !== null) return;
+      visible = performance.now();
+      started ??= visible;
+      send();
+      timer = setInterval(send, 15000);
+    }
+    function hide() {
+      send();
+      clearInterval(timer);
+      visible = null;
+    }
+    function track(event) {
+      if (!download.hasAttribute("href") || (event.type === "auxclick" && event.button !== 1) ||
+          started === null || performance.now() - started >= 86400000) return;
+      send(true);
+      const original = download.href;
+      const url = new URL(original);
+      url.searchParams.set("visit",token);
+      download.href = url.href;
+      setTimeout(()=>{ if (download.href === url.href) download.href = original; },0);
+    }
+    download.addEventListener("click",track);
+    download.addEventListener("auxclick",track);
+    document.addEventListener("visibilitychange",()=>document.hidden ? hide() : display());
+    window.addEventListener("pagehide",hide);
+    window.addEventListener("pageshow",display);
+    display();
+  }
   const retry = $("#retry");
   const checksum = $("#zip-hash");
   const copy = checksum.querySelector("button");
@@ -62,4 +119,5 @@
   setInterval(sync,30000);
   window.addEventListener("pageshow", event => { if (event.persisted) sync(); });
   sync();
+  measureVisits();
 })();
