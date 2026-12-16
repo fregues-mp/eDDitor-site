@@ -9,7 +9,21 @@
   function measureVisits() {
     if (navigator.globalPrivacyControl || navigator.doNotTrack === "1" || navigator.webdriver ||
         !window.crypto?.getRandomValues) return;
-    const token = Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,"0")).join("");
+    const randomCode = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), n=>n.toString(16).padStart(2,"0")).join("");
+    const token = randomCode();
+    // The browser code never goes on download links. A blocked storage
+    // area still allows measuring the visit, but cannot identify a return.
+    const key = "edditor-site.audience.v1";
+    function browserCode() {
+      try {
+        const now = Date.now();
+        const [id, expiry] = (localStorage.getItem(key) || "").split(".");
+        if (/^[a-f0-9]{32}$/.test(id) && Number(expiry)>now) return id;
+        const next = randomCode();
+        localStorage.setItem(key,next+"."+(now+30*86400000));
+        return next;
+      } catch { return ""; }
+    }
     let source = "direct";
     if (document.referrer) {
       const host = new URL(document.referrer).hostname;
@@ -24,12 +38,16 @@
     const campaign = new URLSearchParams(location.search).get("utm_source")?.toLowerCase();
     if (["discord","github","youtube","social","search"].includes(campaign)) source = campaign;
     let visible = null, elapsed = 0, timer, started = null;
-    function send(click = false) {
+    function send(click = false, hidden = false) {
       const now = performance.now();
-      if (visible === null || now - started >= 86400000) return;
+      if (visible === null) return;
+      if (now - started >= 86400000) {
+        clearInterval(timer);
+        return;
+      }
       elapsed += Math.max(0, now - visible);
       visible = now;
-      const args = new URLSearchParams({visit:token, ref:source, seconds:Math.floor(elapsed/1000), click:click ? 1 : 0});
+      const args = new URLSearchParams({visit:token, browser:browserCode(), shown:hidden ? 0 : 1, ref:source, seconds:Math.floor(elapsed/1000), click:click ? 1 : 0});
       fetch(origin+"/site/visit?"+args, {method:"POST",mode:"no-cors",credentials:"omit",
         referrerPolicy:"origin",keepalive:true}).catch(()=>{});
     }
@@ -41,7 +59,7 @@
       timer = setInterval(send, 15000);
     }
     function hide() {
-      send();
+      send(false,true);
       clearInterval(timer);
       visible = null;
     }
