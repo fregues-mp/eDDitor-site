@@ -19,7 +19,7 @@ function mountClientChecklist(root, preview) {
   const $ = id => root.querySelector("#" + id);
   const local = ["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
   const endpoint = (local ? location.origin : "https://162.35.161.178") + "/admin/checklist.json";
-  const symbols = {"Available":"✓", "In progress":"◔", "Partial":"◐", "Pending":"◷", "Planned":"◇"};
+  const symbols = {"Available":"■", "In progress":"◔", "Partial":"◐", "Pending":"◷", "Planned":"◇"};
   const states = Object.keys(symbols);
   const expanded = new Set();
   let status = "", doc, loading = false;
