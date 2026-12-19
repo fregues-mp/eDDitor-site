@@ -37,19 +37,38 @@
     }
     const campaign = new URLSearchParams(location.search).get("utm_source")?.toLowerCase();
     if (["discord","github","youtube","social","search"].includes(campaign)) source = campaign;
-    let visible = null, elapsed = 0, timer, started = null;
-    function send(click = false, hidden = false) {
+    let visible = null, elapsed = 0, timer, started = null, browser;
+    let sequence = 0, clicked = false, retryTimer, retryCount = 0;
+    const retryDelays = [1000, 3000, 7000];
+    function send(click = false, hidden = false, retry = false) {
       const now = performance.now();
       if (visible === null) return;
       if (now - started >= 86400000) {
         clearInterval(timer);
+        clearTimeout(retryTimer);
         return;
       }
       elapsed += Math.max(0, now - visible);
       visible = now;
-      const args = new URLSearchParams({visit:token, browser:browserCode(), shown:hidden ? 0 : 1, ref:source, seconds:Math.floor(elapsed/1000), click:click ? 1 : 0});
-      fetch(origin+"/site/visit?"+args, {method:"POST",mode:"no-cors",credentials:"omit",
-        referrerPolicy:"origin",keepalive:true}).catch(()=>{});
+      clicked ||= click;
+      browser ??= browserCode();
+      const sent = ++sequence;
+      const args = new URLSearchParams({visit:token, browser, shown:hidden ? 0 : 1, ref:source,
+        seconds:Math.floor(elapsed/1000), click:clicked ? 1 : 0, seq:sent});
+      clearTimeout(retryTimer);
+      if (!retry) retryCount = 0;
+      const request = {method:"POST",mode:"cors",credentials:"omit",referrerPolicy:"origin",keepalive:true};
+      if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") request.signal = AbortSignal.timeout(6000);
+      fetch(origin+"/site/visit?"+args, request).then(response => {
+        if (response.status !== 204) throw new Error("Visit was not recorded");
+      }).catch(() => {
+        // Reuse the same page token. The server deduplicates accepted visits.
+        if (hidden || document.hidden || visible === null || sent !== sequence || retryCount >= retryDelays.length) return;
+        retryTimer = setTimeout(() => {
+          ++retryCount;
+          send(false,false,true);
+        },retryDelays[retryCount]);
+      });
     }
     function display() {
       if (document.visibilityState !== "visible" || visible !== null) return;
@@ -61,6 +80,7 @@
     function hide() {
       send(false,true);
       clearInterval(timer);
+      clearTimeout(retryTimer);
       visible = null;
     }
     function track(event) {
@@ -73,13 +93,15 @@
       download.href = url.href;
       setTimeout(()=>{ if (download.href === url.href) download.href = original; },0);
     }
-    download.addEventListener("click",track);
-    download.addEventListener("auxclick",track);
+    download?.addEventListener("click",track);
+    download?.addEventListener("auxclick",track);
     document.addEventListener("visibilitychange",()=>document.hidden ? hide() : display());
     window.addEventListener("pagehide",hide);
     window.addEventListener("pageshow",display);
     display();
   }
+  // Start measurement independently of download metadata and visual effects.
+  measureVisits();
   const retry = $("#retry");
   const checksum = $("#zip-hash");
   const copy = checksum.querySelector("button");
@@ -106,10 +128,12 @@
     if (loading || document.hidden) return;
     loading = true;
     retry.hidden = true;
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    const timeout = controller && setTimeout(()=>controller.abort(),8000);
     let data;
     try {
-      const response = await fetch(origin + "/admin/website.json", {
-        credentials:"omit", cache:"no-store", signal:AbortSignal.timeout(8000)
+      const response = await fetch(origin + "/admin/website.json", {credentials:"omit", cache:"no-store",
+        ...(controller ? {signal:controller.signal} : {})
       });
       if (!response.ok) throw new Error("Studio unavailable");
       data = await response.json();
@@ -117,7 +141,7 @@
     } catch {
       unavailable(false);
       return;
-    } finally { loading = false; }
+    } finally { clearTimeout(timeout); loading = false; }
     const validInvite = typeof data.discord === "string" && /^https:\/\/discord\.gg\/[\w-]+$/.test(data.discord);
     invitations.forEach((link,i) => link.href = validInvite ? data.discord : defaults[i]);
     if (data.available !== false && typeof data.version === "string" && version.test(data.version) && Number.isSafeInteger(data.size) && data.size > 0) {
@@ -137,5 +161,4 @@
   setInterval(sync,30000);
   window.addEventListener("pageshow", event => { if (event.persisted) sync(); });
   sync();
-  measureVisits();
 })();
